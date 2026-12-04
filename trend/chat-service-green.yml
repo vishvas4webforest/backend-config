@@ -1,0 +1,12 @@
+server:
+  port: 9097
+
+app:
+  log:
+    path: ${CHAT_LOG_PATH:/home/ubuntu/webforest/logs/chat-green}
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:green:9097
+    metadata-map:
+      color: green

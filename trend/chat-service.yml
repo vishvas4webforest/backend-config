@@ -1,0 +1,65 @@
+# chat-service.yml  (4 Dec 2026)
+# Settings for every profile of the chat service (chat, groups and the live connection /trend_socket).
+# Made from socket-service.yml: the same text, with this service's own port and without the
+# database migration block (migrations run in the user service only).
+
+server:
+  port: 8087
+  shutdown: graceful
+
+eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+  client:
+    registry-fetch-interval-seconds: 5
+    
+swagger:
+  ui-path: /swagger-ui.html
+  api-docs: /v3/api-docs
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  servlet:
+    multipart:
+      max-file-size: 2000MB
+      max-request-size: 2000MB
+    
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+
+maxSize:
+  mb:
+    oneToOneChat: 50
+    oneToOneChatErrorMsg: The uploaded image exceeds the maximum allowed size of 50 MB. Please upload an image within the size limit.
+    globalGroupChat: 2000
+    globalGroupChatErrorMsg: The uploaded image exceeds the maximum allowed size of 2 GB. Please upload an image within the size limit.  
+    post: 1000
+    postErrorMsg: The uploaded image exceeds the maximum allowed size of 1 GB. Please upload an image within the size limit.
+    userProfile: 50
+    userProfileErrorMsg: The uploaded image exceeds the maximum allowed size of 50 MB. Please upload an image within the size limit.  
+    clip: 1000
+    clipErrorMsg: The uploaded video exceeds the maximum allowed size of 1 GB. Please upload an video within the size limit.    
+    clipCover: 50
+    clipCoverErrorMsg: The uploaded cover image exceeds the maximum allowed size of 50 MB. Please upload an image within the size limit.
+    postCover: 50
+    postCoverErrorMsg: The uploaded file exceeds the maximum allowed size of 50 MB. Please upload an image within the size limit.
+    commonPostCommentCover: 50
+    commonPostCommentCoverErrorMsg: The uploaded file exceeds the maximum allowed size of 50 MB. Please upload an image within the size limit.
+    commonPostComment: 50
+    commonPostCommentErrorMsg: The uploaded file exceeds the maximum allowed size of 50 MB. Please upload an image within the size limit.
+    groupImage: 50
+    groupImageErrorMsg: The uploaded file exceeds the maximum allowed size of 50 MB. Please upload an image within the size limit.
+    groupMessage: 1000
+    groupMessageErrorMsg: The uploaded video exceeds the maximum allowed size of 1 GB. Please upload an video within the size limit.
+
+legal:
+  terms-version: ${LEGAL_TERMS_VERSION:2026-10-01}
+  terms-gate-enabled: ${LEGAL_TERMS_GATE_ENABLED:false}
+
+consent:
+  valid-months: ${CONSENT_VALID_MONTHS:3}

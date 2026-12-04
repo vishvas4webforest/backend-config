@@ -1,0 +1,12 @@
+server:
+  port: 9098
+
+app:
+  log:
+    path: ${ADMIN_LOG_PATH:/home/ubuntu/webforest/logs/admin-green}
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:green:9098
+    metadata-map:
+      color: green

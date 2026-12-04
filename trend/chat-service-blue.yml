@@ -1,0 +1,12 @@
+server:
+  port: 8087
+
+app:
+  log:
+    path: ${CHAT_LOG_PATH:/home/ubuntu/webforest/logs/chat-blue}
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:blue:8087
+    metadata-map:
+      color: blue

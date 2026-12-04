@@ -1,0 +1,581 @@
+# admin-service-home.yml  (4 Dec 2026)
+# Settings for the admin and compliance service: every admin panel call under /v1/admin and
+# /v2/admin that the user service used to answer. Made from user-service-home.yml: the same text
+# for every section, so the admin code behaves as it did inside the user service.
+# Left out: the sign-in (OAuth) block, which this service does not use.
+# server.base-url stays the USER address: the panel still calls /user/v1/admin/... .
+
+
+server:
+  base-url: ${USER_APP_BASE_URL:http://localhost:8081/user}
+  forward-headers-strategy: framework  # CRITICAL: Tell Spring to trust Nginx headers
+
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: false
+
+spring:
+  datasource:
+    host: ${DB_HOST}
+    port: ${DB_PORT}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME:trenddb}
+    hikari:
+      maximum-pool-size: 2
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION}
+  remember-expiration: ${JWT_REMEMBER_EXPIRATION}
+
+logging:
+  level:
+    # Keep Flyway migration logs in DEBUG (optional, useful for DB migrations)
+    org.flywaydb.core: DEBUG
+
+    # Suppress all Apache HTTP client debug logs
+    org.apache.hc.client5.http: WARN
+    org.apache.hc.core5.http: WARN
+
+    # Suppress Eureka / Netflix Discovery verbose logs
+    com.netflix.discovery: WARN
+
+    # Suppress Spring RestTemplate HTTP DEBUG logs
+    org.springframework.web.client.RestTemplate: WARN
+
+    # Suppress Hikari connection pool debug logs
+    com.zaxxer.hikari: WARN
+
+    # Keep your own application logs at INFO
+    com.acadafix: INFO
+
+    # Suppress Spring framework debug logs
+    org.springframework: INFO
+
+app:
+  env:
+    base-path: D:/git/webforest/trend-backend/trend
+  log:
+    path: ${ADMIN_LOG_PATH:/home/ubuntu/webforest/logs/admin}
+  oauth2:
+    base-url: ${USER_APP_BASE_URL}
+  sso:
+    error-page-url: https://yourdomain.com/error
+    token-expiry-minutes: 2
+  config-source: this is admin-service-home.yml
+  frontend:
+    email-verification-url: https://yourdomain.com/verify
+    lost-phone-login-url: https://yourdomain.com/lost
+    password-restore-url: https://yourdomain.com/password-restore
+  lost-phone-login-token:
+    expiry-minutes: 15
+    email-subject: Access your account - Lost Phone Login
+  password-restore:
+    token-expiry-minutes: 30
+    email-subject: Restore your password
+  google:
+    sign-in-redirect-url: http://localhost:8081/auth/v1/oauth2/test/google/sign-in
+    sign-up-redirect-url: http://localhost:8081/auth/v1/oauth2/test/google/sign-up
+  apple:
+    sign-in-redirect-url: https://frontend-parent.bigopia.com/auth/sign-in/apple/
+    sign-up-redirect-url: https://frontend-parent.bigopia.com/auth/sign-up/apple/
+  linkedin:
+    sign-in-redirect-url: https://frontend-parent.bigopia.com/auth/sign-in/linkedin/
+    sign-up-redirect-url: https://frontend-parent.bigopia.com/auth/sign-up/linkedin/
+  facebook:
+    sign-in-redirect-url: https://frontend-parent.bigopia.com/auth/sign-in/facebook/
+    sign-up-redirect-url: https://frontend-parent.bigopia.com/auth/sign-up/facebook/
+  login-otp:
+    expiry-minutes: 5
+  password-reset:
+    otp-expiry-minutes: 5
+    token-expiry-minutes: 30
+    otp-resend-cooldown-seconds: 60
+    email-subject: Reset your password
+  prefix-link-for-email: ${WEBSITE_PREFIX_LINK_FOR_EMAIL:https://dev.trendapp.io/}
+
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 5000
+
+firebase:
+  json: ${FIREBASE_JSON}
+  credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
+  bigQueryJson: ${FIREBASE_BIGQUERY_JSON}
+  enable: ${FIREBASE_ENABLE}
+  projectName: ${FIREBASE_PROJECT_NAME}
+
+amazonProperties:
+  bucketName:
+    post: ${AWS_BUCKET}
+    userProfile: ${AWS_BUCKET}
+    oneToOneChat: ${AWS_BUCKET}
+    groupChat: ${AWS_BUCKET}
+    globalGroupChat: ${AWS_BUCKET}
+    groupProfile: ${AWS_BUCKET}
+    globalGroupProfile: ${AWS_BUCKET}
+    globalGroupVerification: ${AWS_BUCKET}
+    subGlobalGroupProfile: ${AWS_BUCKET}
+    subGlobalGroupChat: ${AWS_BUCKET}
+    learnToTradeChat: ${AWS_BUCKET}
+    tradingEventChat: ${AWS_BUCKET}
+    tradingEventProfile: ${AWS_BUCKET}
+    signalGroupChat: ${AWS_BUCKET}
+    signalGroupProfile: ${AWS_BUCKET}
+    userStory: ${AWS_BUCKET}
+    advertisement: ${AWS_BUCKET}
+    clip: ${AWS_BUCKET}
+    commonPostComment: ${AWS_BUCKET}
+    commonPostCommentCover: ${AWS_BUCKET}
+  accessKey: ${AWS_ACCESS_KEY}
+  secretKey:  ${AWS_SECRET_KEY}
+  region: ${AWS_REGION}
+  ses:
+    accessKey: ${AWS_SES_ACCESS_KEY}
+    secretKey: ${AWS_SES_SECRET_KEY}
+    region: ${AWS_SES_REGION}
+
+serviceName: ${USER_SERVICE_NAME:user}
+
+link:
+  userStoryDetailsLink: ${LINK_USER_STORY_DETAILS}
+  restoreAccountLink: ${LINK_RESTORE_ACCOUNT}
+  contactSupportLink: ${LINK_CONTACT_SUPPORT}
+
+ffmpeg:
+  path: ${FFMPEG_PATH:/usr/bin/ffmpeg}                                 # row 51
+
+twilio:
+  enabled: ${TWILIO_ENABLED}
+  account-sid: ${TWILIO_ACCOUNT_ID}
+  auth-token: ${TWILIO_AUTH_TOKEN}
+  phone-number: ${TWILIO_PHONE_NUMBER}
+
+iap:
+  dating-membership-required: ${IAP_DATING_MEMBERSHIP_REQUIRED:true}
+  trial-reminder-days-before: ${IAP_TRIAL_REMINDER_DAYS_BEFORE:3}
+  withdrawal-window-days: ${IAP_WITHDRAWAL_WINDOW_DAYS:14}
+  cancellation-notice-countries: ${IAP_CANCELLATION_NOTICE_COUNTRIES:US}
+  cancellation-notice-text: ${IAP_CANCELLATION_NOTICE_TEXT:}
+  apple:
+    shared-secret: ${IAP_APPLE_SHARED_SECRET:}   # set in env or config server
+    sandbox: ${IAP_APPLE_SANDBOX:false}           # true for dev/staging
+    webhook:
+      verify-signature: ${IAP_APPLE_WEBHOOK_VERIFY:true}
+    bundle-id: ${IAP_APPLE_BUNDLE_ID:}
+  google:
+    package-name: ${IAP_GOOGLE_PACKAGE_NAME:}     # e.g. com.trend.app
+    service-account-json: ${IAP_GOOGLE_SA_JSON:}  # path to service-account.json
+    webhook:
+      verify-token: ${IAP_GOOGLE_WEBHOOK_VERIFY:true}
+      audience: ${IAP_GOOGLE_WEBHOOK_AUDIENCE:}
+      service-account-email: ${IAP_GOOGLE_WEBHOOK_SA_EMAIL:}
+
+# ── STOMP broker (websockets) ─────────────────────────────
+# enabled: false = in-memory broker (single instance, current behavior)
+# enabled: true  = relay via RabbitMQ STOMP plugin (required for 2+ instances)
+# Flip + restart the service. RabbitMQ must be running when true.
+
+stomp:
+  relay:
+    enabled: ${STOMP_RELAY_ENABLED:false}
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_STOMP_PORT:61613}
+    login: ${RABBITMQ_USER:guest}
+    passcode: ${RABBITMQ_PASS:guest}
+
+admin:
+  invite-link-prefix: ${ADMIN_PANEL_INVITE_LINK_PREFIX:https://trend-admin-panel.onrender.com/}   # base for the set-password link; falls back to app.prefix-link-for-email
+  panel-url: ${ADMIN_PANEL_URL:https://trend-admin-panel.onrender.com/}            # shown in the email as "sign in at…"
+  invite:
+    expiry-hours: ${ADMIN_PANEL_INVITE_EXPIRY_HOURS:72}
+
+smtp:
+  appleStoreImageUrl: ${APPLE_STORE_IMAGE_URL:https://apps.apple.com/app/id<YOUR_APP_ID>}
+  googlePlayImageUrl: ${GOOGLE_PLAY_IMAGE_URL:https://play.google.com/store/apps/details?id=com.test.trend}
+
+visitNow: ${VISIT_NOW:https://trendapp.uk}
+
+social:
+  facebookUrl: ${SOCIAL_FACEBOOK_URL:https://facebook.com/trendapp}
+  linkedinUrl: ${SOCIAL_LINKEDIN_URL:https://linkedin.com/company/trendapp}
+  instagramUrl: ${SOCIAL_INSTAGRAM_URL:https://instagram.com/trendapp}
+  youtubeUrl: ${SOCIAL_YOUTUBE_URL:https://youtube.com/@trendapp}
+
+video:
+  processing-mode: ${VIDEO_PROCESSING_MODE:FFMPEG}
+  job-threads: ${VIDEO_JOB_THREADS:2}
+  job-queue: ${VIDEO_JOB_QUEUE:500}
+  upload-threads: ${VIDEO_UPLOAD_THREADS:8}
+  upload-attempts: ${VIDEO_UPLOAD_ATTEMPTS:3}
+  ffmpeg-timeout-minutes: ${VIDEO_FFMPEG_TIMEOUT_MINUTES:30}
+  encoder: ${VIDEO_ENCODER:libx264}
+  encoder-preset: ${VIDEO_ENCODER_PRESET:veryfast}
+  hls-segment-seconds: ${VIDEO_HLS_SEGMENT_SECONDS:2}
+  mediaconvert:
+    role-arn: ${MEDIACONVERT_ROLE_ARN:}
+    region: ${MEDIACONVERT_REGION:eu-west-1}
+    queue: ${MEDIACONVERT_QUEUE:}
+
+moderation:
+  ban-safety-alert:
+    enabled: ${MODERATION_BAN_SAFETY_ALERT_ENABLED:true}
+  account-review:
+    enabled: ${MODERATION_ACCOUNT_REVIEW_ENABLED:false}
+    reports: ${MODERATION_ACCOUNT_REVIEW_REPORTS:3}
+    window-days: ${MODERATION_ACCOUNT_REVIEW_WINDOW_DAYS:7}
+  auto-ban:
+    enabled: ${MODERATION_AUTO_BAN_ENABLED:false}
+    report-threshold: ${MODERATION_AUTO_BAN_REPORT_THRESHOLD:3}
+  strikes:
+    enabled: ${MODERATION_STRIKES_ENABLED:true}
+    max: ${MODERATION_STRIKE_MAX:3}
+    window-days: ${MODERATION_STRIKE_WINDOW_DAYS:0}
+  # ── checklist v3 settings (already in the deployed code; defaults shown) ──
+  enabled: ${MODERATION_ENABLED:true}                                  # row 48
+  aws-region: ${MODERATION_AWS_REGION:eu-west-1}                       # row 48
+  min-confidence: ${MODERATION_MIN_CONFIDENCE:60}                      # row 48
+  flag-categories: ${MODERATION_FLAG_CATEGORIES:Explicit Nudity,Explicit,Sexual Activity,Explicit Sexual Activity,Suggestive,Graphic Violence,Blood & Gore,Weapons,Weapon Violence,Self Harm,Visually Disturbing,Hate Symbols,Drugs,Drugs & Tobacco,Tobacco,Alcohol,Gambling}   # row 48
+  text:
+    enabled: ${MODERATION_TEXT_ENABLED:true}                           # row 48
+    min-score: ${MODERATION_TEXT_MIN_SCORE:0.75}                       # row 48
+    flag-categories: ${MODERATION_TEXT_FLAG_CATEGORIES:SEXUAL,HATE_SPEECH,VIOLENCE_OR_THREAT,HARASSMENT_OR_ABUSE}   # row 48
+    threat-hold:
+      enabled: ${MODERATION_TEXT_THREAT_HOLD_ENABLED:true}             # row 60
+      score: ${MODERATION_TEXT_THREAT_HOLD_SCORE:0.9}                  # row 60
+  video:
+    pre-check:
+      enabled: ${MODERATION_VIDEO_PRE_CHECK_ENABLED:true}              # row 48
+      frames: ${MODERATION_VIDEO_PRE_CHECK_FRAMES:3}                   # row 48
+      timeout-seconds: ${MODERATION_VIDEO_PRE_CHECK_TIMEOUT_SECONDS:15}   # row 48
+  profile-photos:
+    enabled: ${MODERATION_PROFILE_PHOTOS_ENABLED:true}                 # row 49
+  ban-registry:
+    enabled: ${MODERATION_BAN_REGISTRY_ENABLED:true}                   # row 24
+    pepper: ${MODERATION_BAN_REGISTRY_PEPPER:}                         # row 24 - SECRET: set a long random value before the first real ban
+  report:
+    first-decision-hours: ${MODERATION_REPORT_FIRST_DECISION_HOURS:24}   # row 63
+  copyright:
+    strike-months: ${MODERATION_COPYRIGHT_STRIKE_MONTHS:12}            # row 66
+    strikes-to-close: ${MODERATION_COPYRIGHT_STRIKES_TO_CLOSE:3}       # row 66
+    restore-business-days: ${MODERATION_COPYRIGHT_RESTORE_BUSINESS_DAYS:10}   # row 66
+  fraud-ban-notice:
+    enabled: ${MODERATION_FRAUD_BAN_NOTICE_ENABLED:true}               # row 67
+    window-hours: ${MODERATION_FRAUD_BAN_NOTICE_WINDOW_HOURS:24}       # row 67
+    cron: ${MODERATION_FRAUD_BAN_NOTICE_CRON:0 */5 * * * *}            # row 67
+  # ── NEW 15 Oct (not deployed yet) ──
+  report-hold:
+    enabled: ${MODERATION_REPORT_HOLD_ENABLED:false}                   # row 64 - keep false
+    reports: ${MODERATION_REPORT_HOLD_REPORTS:3}                       # row 64
+    window-hours: ${MODERATION_REPORT_HOLD_WINDOW_HOURS:24}            # row 64
+    review-hours: ${MODERATION_REPORT_HOLD_REVIEW_HOURS:24}            # row 64
+  review:
+    keep-days: ${MODERATION_REVIEW_KEEP_DAYS:30}                       # row 50
+    founder-only-categories: ${MODERATION_REVIEW_FOUNDER_ONLY_CATEGORIES:}   # row 50
+  rules:
+    # Policy page. Each rule's "Read in full" link = this URL + #rule-anchor (e.g. #nudity).
+    policy-url: ${COMMUNITY_GUIDELINES_URL:https://trendapp.io/community-guidelines}
+    # "Find support" / "Get help" button on the rule screen.
+    support-url: ${SAFETY_SUPPORT_URL:https://trendapp.io/safety}
+  allow-labels: ${MODERATION_ALLOW_LABELS:Smoking}
+  sensitive-labels: ${MODERATION_SENSITIVE_LABELS:Weapons,Graphic Violence,Weapon Violence,Physical Violence,Blood & Gore,Explosions and Blasts}
+
+connect:
+  chat:
+    expiry:
+      days: ${CONNECT_CHAT_EXPIRY_DAYS:10}
+      popup-after-days: ${CONNECT_CHAT_EXPIRY_POPUP_AFTER_DAYS:7}
+      warn-before-days: ${CONNECT_WARN_BEFORE_DAYS:1}               # "Don't miss your chance to connect with <Name>." fires this many days before expiry (→ day 9)
+      warn-cron: ${CONNECT_CHAT_EXPIRY_WARN_CRON:0 0 11 * * *}      # daily 11:00 server time
+  dating-consent:
+    required: ${CONNECT_DATING_CONSENT_REQUIRED:false}                 # row 21
+
+google:
+  places:
+    key: ${GOOGLE_PLACES_KEY:}
+    base-url: ${GOOGLE_PLACES_BASE_URL:https://maps.googleapis.com}
+    connect-timeout-ms: ${GOOGLE_PLACES_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${GOOGLE_PLACES_READ_TIMEOUT_MS:5000}
+    max-per-second: ${GOOGLE_PLACES_MAX_PER_SECOND:10}
+    max-per-day: ${GOOGLE_PLACES_MAX_PER_DAY:2000}
+    cache-enabled: ${GOOGLE_PLACES_CACHE_ENABLED:true}
+    autocomplete-cache-minutes: ${GOOGLE_PLACES_AUTOCOMPLETE_CACHE_MINUTES:10}
+    details-cache-hours: ${GOOGLE_PLACES_DETAILS_CACHE_HOURS:24}
+
+legal:
+  terms-version: ${LEGAL_TERMS_VERSION:2026-10-01}
+  terms-gate-enabled: ${LEGAL_TERMS_GATE_ENABLED:false}
+  terms-hash: ${LEGAL_TERMS_HASH:}                                     # row 19 - NEW 15 Oct
+
+consent:
+  valid-months: ${CONSENT_VALID_MONTHS:3}
+  text-version:
+    location-screen: ${CONSENT_TEXT_VERSION_LOCATION:location-all-v1}
+    settings: ${CONSENT_TEXT_VERSION_SETTINGS:settings-location-v1}
+    analytics: ${CONSENT_TEXT_VERSION_ANALYTICS:analytics-v1}
+    marketing: ${CONSENT_TEXT_VERSION_MARKETING:marketing-v1}
+    dating-features: ${CONSENT_TEXT_VERSION_DATING_FEATURES:dating-features-v1}
+    crush-nearby-screen: ${CONSENT_TEXT_VERSION_CRUSH_NEARBY_SCREEN:crush-nearby-screen-v1}
+
+signup:
+  age-gate:
+    enabled: ${SIGNUP_AGE_GATE_ENABLED:true}
+    retry-lock-hours: ${SIGNUP_AGE_GATE_RETRY_LOCK_HOURS:24}
+  disposable-email:
+    enabled: ${SIGNUP_DISPOSABLE_EMAIL_ENABLED:true}
+    list-file: ${SIGNUP_DISPOSABLE_EMAIL_LIST_FILE:}
+    extra-domains: ${SIGNUP_DISPOSABLE_EMAIL_EXTRA_DOMAINS:}
+    mx-check: ${SIGNUP_DISPOSABLE_EMAIL_MX_CHECK:false}
+  state-gate:
+    enabled: ${SIGNUP_STATE_GATE_ENABLED:true}                         # row 30
+    blocked-us-states: ${SIGNUP_BLOCKED_US_STATES:Mississippi,Tennessee,Nebraska,Utah}   # row 30
+    message: ${SIGNUP_STATE_GATE_MESSAGE:Trend isn't available in your state.}   # row 30
+    support-url: ${SIGNUP_STATE_GATE_SUPPORT_URL:https://trendapp.io/safety}     # row 30
+    support-email: ${SIGNUP_STATE_GATE_SUPPORT_EMAIL:safety@trendapp.io}         # row 30
+
+age-proof:
+  response-days: ${AGE_PROOF_RESPONSE_DAYS:7}
+
+chat:
+  message-request:
+    like-instagram: ${MESSAGE_REQUEST_LIKE_INSTAGRAM:false}
+
+# ════════════════════════════════════════════════════════════════════
+# Checklist v3 settings. Every value is the code default.
+# ════════════════════════════════════════════════════════════════════
+
+auth:
+  direct-signup:
+    enabled: ${AUTH_DIRECT_SIGNUP_ENABLED:false}                       # row 26 - NEW 15 Oct; keep false
+  login-alerts:
+    enabled: ${AUTH_LOGIN_ALERTS_ENABLED:true}                         # row 43
+  throttle:
+    enabled: ${AUTH_THROTTLE_ENABLED:true}                             # row 42
+    window-minutes: ${AUTH_THROTTLE_WINDOW_MINUTES:15}                 # row 42
+    free-attempts: ${AUTH_THROTTLE_FREE_ATTEMPTS:3}                    # row 42
+    base-pause-seconds: ${AUTH_THROTTLE_BASE_PAUSE_SECONDS:5}          # row 42
+    max-pause-seconds: ${AUTH_THROTTLE_MAX_PAUSE_SECONDS:300}          # row 42
+    lockout-after: ${AUTH_THROTTLE_LOCKOUT_AFTER:10}                   # row 42
+    lockout-minutes: ${AUTH_THROTTLE_LOCKOUT_MINUTES:15}               # row 42
+    ip:
+      free-attempts: ${AUTH_THROTTLE_IP_FREE_ATTEMPTS:20}              # row 42
+      lockout-after: ${AUTH_THROTTLE_IP_LOCKOUT_AFTER:60}              # row 42
+
+# NEW 15 Oct (row 40)
+
+messaging:
+  mass-flag:
+    enabled: ${MESSAGING_MASS_FLAG_ENABLED:true}
+    window-minutes: ${MESSAGING_MASS_FLAG_WINDOW_MINUTES:60}
+    stranger-threshold: ${MESSAGING_MASS_FLAG_THRESHOLD:20}
+    pause-enabled: ${MESSAGING_MASS_FLAG_PAUSE_ENABLED:false}
+    pause-hours: ${MESSAGING_MASS_FLAG_PAUSE_HOURS:24}
+
+media:
+  metadata:
+    strip:
+      enabled: ${MEDIA_METADATA_STRIP_ENABLED:true}                    # row 51
+    refuse-unstrippable: ${MEDIA_METADATA_REFUSE_UNSTRIPPABLE:true}    # row 51
+    ffmpeg-timeout-seconds: ${MEDIA_METADATA_FFMPEG_TIMEOUT_SECONDS:120}   # row 51
+
+legal-hold:
+  deputy-admin-ids: ${LEGAL_HOLD_DEPUTY_ADMIN_IDS:}                    # row 69
+
+# NEW 15 Oct (row 71)
+
+police-notices:
+  working-days: ${POLICE_NOTICES_WORKING_DAYS:2}
+  reminder-hours: ${POLICE_NOTICES_REMINDER_HOURS:12}
+  reminder-cron: ${POLICE_NOTICES_REMINDER_CRON:0 5 * * * *}
+  bank-holidays: ${POLICE_NOTICES_BANK_HOLIDAYS:2026-01-01,2026-04-03,2026-04-06,2026-05-04,2026-05-25,2026-08-31,2026-12-25,2026-12-28,2027-01-01,2027-03-26,2027-03-29,2027-05-03,2027-05-31,2027-08-30,2027-12-27,2027-12-28}
+
+retention:
+  enabled: ${RETENTION_ENABLED:true}                                   # row 87
+  cron: ${RETENTION_CRON:0 0 3 * * *}                                  # row 87
+  viewing-history-days: ${RETENTION_VIEWING_HISTORY_DAYS:365}          # row 87
+  ranking-signal-days: ${RETENTION_RANKING_SIGNAL_DAYS:365}            # row 87
+  message-interaction-days: ${RETENTION_MESSAGE_INTERACTION_DAYS:90}   # row 87 - NEW 15 Oct
+  analytics-days: ${RETENTION_ANALYTICS_DAYS:426}                      # row 87
+  report-days: ${RETENTION_REPORT_DAYS:730}                            # row 87
+  dm-metadata-enabled: ${RETENTION_DM_METADATA_ENABLED:true}           # row 87
+  dm-metadata-days: ${RETENTION_DM_METADATA_DAYS:90}                   # row 87
+  login-history-days: ${RETENTION_LOGIN_HISTORY_DAYS:90}               # rows 87, 88
+  authority-request-years: ${RETENTION_AUTHORITY_REQUEST_YEARS:6}      # row 143
+  inactive-account:
+    enabled: ${RETENTION_INACTIVE_ACCOUNT_ENABLED:true}                # row 87
+    months: ${RETENTION_INACTIVE_ACCOUNT_MONTHS:24}                    # row 87
+    warn-days-before: ${RETENTION_INACTIVE_ACCOUNT_WARN_DAYS_BEFORE:30}   # row 87
+    batch-size: ${RETENTION_INACTIVE_ACCOUNT_BATCH_SIZE:200}           # row 87
+  dormant-dating:
+    enabled: ${RETENTION_DORMANT_DATING_ENABLED:true}                  # row 87
+    hide-months: ${RETENTION_DORMANT_DATING_HIDE_MONTHS:6}             # row 87
+    delete-months: ${RETENTION_DORMANT_DATING_DELETE_MONTHS:12}        # row 87
+  deleted-account-report-days: ${RETENTION_DELETED_ACCOUNT_REPORT_DAYS:2190}
+
+interaction:
+  enabled: ${INTERACTION_ENABLED:true}                                 # row 123
+  record-messages: ${INTERACTION_RECORD_MESSAGES:false}                # row 123
+
+# NEW 15 Oct (row 91)
+
+data-export:
+  reminder-days: ${DATA_EXPORT_REMINDER_DAYS:7}
+  reminder-cron: ${DATA_EXPORT_REMINDER_CRON:0 30 8 * * *}
+
+# NEW 15 Oct (row 142) - bucket empty = no copies until the AWS bucket exists
+
+held-store:
+  bucket: ${HELD_STORE_BUCKET:}
+  region: ${HELD_STORE_REGION:eu-west-3}
+
+encounter-preservation:
+  keep-days: ${ENCOUNTER_PRESERVATION_KEEP_DAYS:365}                   # row 4
+
+authority-requests:
+  notice-reminder-days: ${AUTHORITY_REQUESTS_NOTICE_REMINDER_DAYS:3}   # row 146
+  notice-cron: ${AUTHORITY_REQUESTS_NOTICE_CRON:0 0 8 * * *}           # row 146
+
+device-integrity:
+  block-enabled: ${DEVICE_INTEGRITY_BLOCK_ENABLED:true}
+  complaint-url: ${DEVICE_INTEGRITY_COMPLAINT_URL:https://trendapp.io/safety}
+  complaint-email: ${DEVICE_INTEGRITY_COMPLAINT_EMAIL:safety@trendapp.io}
+
+message-counting:
+  enabled: ${MESSAGE_COUNTING_ENABLED:true}
+  default-on-countries: ${MESSAGE_COUNTING_DEFAULT_ON:United Kingdom,GB,UK,United States,US,USA}
+  ask-countries: ${MESSAGE_COUNTING_ASK:Austria,AT,Belgium,BE,Bulgaria,BG,Croatia,HR,Cyprus,CY,Czechia,Czech Republic,CZ,Denmark,DK,Estonia,EE,Finland,FI,France,FR,Germany,DE,Greece,GR,Hungary,HU,Ireland,IE,Italy,IT,Latvia,LV,Lithuania,LT,Luxembourg,LU,Malta,MT,Netherlands,The Netherlands,NL,Poland,PL,Portugal,PT,Romania,RO,Slovakia,SK,Slovenia,SI,Spain,ES,Sweden,SE,Iceland,IS,Liechtenstein,LI,Norway,NO,Switzerland,CH}
+  text-version:
+    popup: message-counts-popup-v1
+    settings: message-counts-settings-v1
+
+amazon-location:
+  enabled: ${AMAZON_LOCATION_ENABLED:true}
+  region: ${AMAZON_LOCATION_REGION:eu-west-1}
+
+stories:
+  retention:
+    enabled: ${STORIES_RETENTION_ENABLED:true}
+    days: ${STORIES_RETENTION_DAYS:30}
+    batch: ${STORIES_RETENTION_BATCH:500}
+    cron: ${STORIES_RETENTION_CRON:0 50 3 * * *}
+
+launch:
+  purge:
+    enabled: ${LAUNCH_PURGE_ENABLED:false}                             # row 17
+  ranking-reset:
+    enabled: ${LAUNCH_RANKING_RESET_ENABLED:false}                     # row 126
+
+analytics:
+  firebase-story-sync:
+    enabled: ${FIREBASE_STORY_SYNC_ENABLED:false}                      # row 34
+
+safety:
+  identical-copies:
+    max-objects: ${SAFETY_IDENTICAL_COPIES_MAX_OBJECTS:2000000}        # row 58
+    min-bytes: ${SAFETY_IDENTICAL_COPIES_MIN_BYTES:1024}               # row 58
+
+counters:
+  mau:
+    enabled: ${COUNTERS_MAU_ENABLED:true}                              # row 77
+    cron: ${COUNTERS_MAU_CRON:0 30 0 1 * *}                            # row 77
+
+ranking:
+  interest:
+    half-life-days: ${RANKING_INTEREST_HALF_LIFE_DAYS:14}
+    refresh-minutes: ${RANKING_INTEREST_REFRESH_MINUTES:10}
+  stories:
+    fresh-half-life-hours: ${RANKING_STORIES_FRESH_HALF_LIFE_HOURS:8}
+    trending-first:
+      count: ${RANKING_STORIES_TRENDING_FIRST_COUNT:3}
+      min-score: ${RANKING_STORIES_TRENDING_FIRST_MIN_SCORE:0}
+  note:
+    mode: ${RANKING_NOTE_MODE:ONE_BUTTON}                              # row 102
+    choice-countries: ${RANKING_NOTE_CHOICE_COUNTRIES:}                # row 118
+  detector:
+    provider: ${RANKING_DETECTOR_PROVIDER:NONE}                        # row 111 - NONE | REKOGNITION | PYTHON
+    python:
+      url: ${RANKING_DETECTOR_PYTHON_URL:}                             # row 111
+      token: ${RANKING_DETECTOR_PYTHON_TOKEN:}                         # row 111
+    stories: ${RANKING_DETECTOR_STORIES:false}                         # row 111
+  region-rule:
+    countries: ${RANKING_REGION_RULE_COUNTRIES:}                       # row 118
+    us-states: ${RANKING_REGION_RULE_US_STATES:}                       # row 118
+    us-states-from: ${RANKING_REGION_RULE_US_STATES_FROM:California=2027-01-01}
+    delete-after-days: ${RANKING_REGION_RULE_DELETE_AFTER_DAYS:30}     # row 118
+
+# Row 70 - terror removal orders
+
+removal-orders:
+  deadline-minutes: ${REMOVAL_ORDERS_DEADLINE_MINUTES:60}
+  reminder-minutes: ${REMOVAL_ORDERS_REMINDER_MINUTES:20}
+  hold-months: ${REMOVAL_ORDERS_HOLD_MONTHS:6}
+  reminder-cron: ${REMOVAL_ORDERS_REMINDER_CRON:0 */5 * * * *}
+  provider:
+    name: ${REMOVAL_ORDERS_PROVIDER_NAME:QOQ Design Ltd, trading as Trend}
+    legal-representative: ${REMOVAL_ORDERS_PROVIDER_LEGAL_REPRESENTATIVE:}
+    member-state: ${REMOVAL_ORDERS_PROVIDER_MEMBER_STATE:}
+    contact-email: ${REMOVAL_ORDERS_PROVIDER_CONTACT_EMAIL:legal@trendapp.io}
+
+# Row 75 - sanctions (off by default)
+
+sanctions:
+  enabled: ${SANCTIONS_ENABLED:false}
+  refusal-message: ${SANCTIONS_REFUSAL_MESSAGE:You can't publish on Trend at the moment. Contact support if you think this is a mistake.}
+
+# Row 145 - authority export routes
+
+authority-export:
+  routes:
+    uk:
+      account: ${AUTHORITY_EXPORT_UK_ACCOUNT:WRITTEN_REQUEST,STATUTORY_NOTICE,COURT_ORDER,WARRANT}
+      purchases: ${AUTHORITY_EXPORT_UK_PURCHASES:STATUTORY_NOTICE,COURT_ORDER,WARRANT}
+      logs: ${AUTHORITY_EXPORT_UK_LOGS:STATUTORY_NOTICE,COURT_ORDER,WARRANT}
+      location: ${AUTHORITY_EXPORT_UK_LOCATION:STATUTORY_NOTICE,COURT_ORDER,WARRANT}
+      content: ${AUTHORITY_EXPORT_UK_CONTENT:COURT_ORDER,WARRANT}
+      messages: ${AUTHORITY_EXPORT_UK_MESSAGES:COURT_ORDER,WARRANT}
+    eu-eea: ${AUTHORITY_EXPORT_EU_EEA:MLA_REQUEST,DSA_ORDER_DATAREP}
+    us: ${AUTHORITY_EXPORT_US:MLA_REQUEST,UK_US_DAA}
+    other: ${AUTHORITY_EXPORT_OTHER:MLA_REQUEST}
+
+ip-location:
+  provider: ${IP_LOCATION_PROVIDER:DBIP}
+  fallback-to-ip-api: ${IP_LOCATION_FALLBACK_TO_IP_API:true}
+  dbip:
+    dir: ${IP_LOCATION_DBIP_DIR:}
+    auto-download: ${IP_LOCATION_DBIP_AUTO_DOWNLOAD:true}
+
+tcap:
+  enabled: ${TCAP_ENABLED:false}
+  base-url: ${TCAP_BASE_URL:https://app.terrorismanalytics.org}
+  username: ${TCAP_USERNAME:}
+  password: ${TCAP_PASSWORD:}
+  ideology: ${TCAP_IDEOLOGY:}
+  pdq-confidence: ${TCAP_PDQ_CONFIDENCE:0.9}
+  pdq-min-quality: ${TCAP_PDQ_MIN_QUALITY:50}
+  max-file-mb: ${TCAP_MAX_FILE_MB:100}
+
+link-check:
+  enabled: ${WEB_RISK_ENABLED:false}
+  chat-enabled: ${WEB_RISK_CHAT_ENABLED:true}
+  web-risk:
+    api-key: ${WEB_RISK_API_KEY:}
+    base-url: ${WEB_RISK_BASE_URL:https://webrisk.googleapis.com}
+    threat-types: ${WEB_RISK_THREAT_TYPES:MALWARE,SOCIAL_ENGINEERING,UNWANTED_SOFTWARE}
+    timeout-ms: ${WEB_RISK_TIMEOUT_MS:3000}
