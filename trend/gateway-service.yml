@@ -69,12 +69,63 @@ spring:
                 redis-rate-limiter.replenishRate: ${AUTH_RATE_RPS:3}
                 redis-rate-limiter.burstCapacity: ${AUTH_RATE_BURST:6}
                 key-resolver: "#{@userKeyResolver}"
+        # Service split (4 Dec 2026). The app and the admin panel keep calling the same paths;
+        # these routes send each path to the service that now answers it.
+        # Payments service. Must sit ABOVE user-service, and above admin-paths.
+        - id: payments-paths
+          uri: lb://PAYMENTS-SERVICE
+          predicates:
+            - Path=/user/v1/iap/**,/user/webhook/iap/**,/user/v1/admin/payments/**,/user/v1/admin/users/*/connect-premium
+          filters:
+            - RewritePath=/user/(?<path>.*), /$\{path}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
+                redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
+                key-resolver: "#{@userKeyResolver}"
+        # Two admin paths are answered by controllers that also serve the app, so they stay in
+        # the user service. Must sit ABOVE admin-paths.
+        - id: user-admin-paths-that-stay
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/user/v1/admin/age-proof/**,/user/v1/admin/not-suggested/**
+          filters:
+            - RewritePath=/user/(?<path>.*), /$\{path}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
+                redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
+                key-resolver: "#{@userKeyResolver}"
+        # Admin and compliance service. Must sit ABOVE user-service.
+        - id: admin-paths
+          uri: lb://ADMIN-SERVICE
+          predicates:
+            - Path=/user/v1/admin/**,/user/v2/admin/**
+          filters:
+            - RewritePath=/user/(?<path>.*), /$\{path}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
+                redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
+                key-resolver: "#{@userKeyResolver}"
         - id: user-service
           uri: lb://USER-SERVICE
           predicates:
             - Path=/user/**
           filters:
             - RewritePath=/user/(?<path>.*), /$\{path}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
+                redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
+                key-resolver: "#{@userKeyResolver}"
+        # Chat service: chat, groups and the live connection. Must sit ABOVE socket-service.
+        - id: chat-paths
+          uri: lb://CHAT-SERVICE
+          predicates:
+            - Path=/socket/trend_socket/**,/socket/v1/chat_history/**,/socket/v1/chat/**,/socket/v1/groups/**,/socket/v1/group/**,/socket/v1/admin/groups/**
+          filters:
+            - RewritePath=/socket/(?<path>.*), /$\{path}
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
@@ -102,6 +153,40 @@ spring:
                 redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
                 redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
                 key-resolver: "#{@userKeyResolver}"
+        # API docs of the new services (for the Swagger list below).
+        - id: payments-service
+          uri: lb://PAYMENTS-SERVICE
+          predicates:
+            - Path=/payments/**
+          filters:
+            - RewritePath=/payments/(?<path>.*), /$\{path}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
+                redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
+                key-resolver: "#{@userKeyResolver}"
+        - id: chat-service
+          uri: lb://CHAT-SERVICE
+          predicates:
+            - Path=/chat/**
+          filters:
+            - RewritePath=/chat/(?<path>.*), /$\{path}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
+                redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
+                key-resolver: "#{@userKeyResolver}"
+        - id: admin-service
+          uri: lb://ADMIN-SERVICE
+          predicates:
+            - Path=/admin/**
+          filters:
+            - RewritePath=/admin/(?<path>.*), /$\{path}
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${API_RATE_RPS:15}
+                redis-rate-limiter.burstCapacity: ${API_RATE_BURST:30}
+                key-resolver: "#{@userKeyResolver}"
         - id: openapi
           uri: http://localhost:${server.port}
           predicates:
@@ -118,3 +203,9 @@ springdoc:
         url: /v3/api-docs/socket
       - name: connect
         url: /v3/api-docs/connect
+      - name: payments
+        url: /v3/api-docs/payments
+      - name: chat
+        url: /v3/api-docs/chat
+      - name: admin
+        url: /v3/api-docs/admin
