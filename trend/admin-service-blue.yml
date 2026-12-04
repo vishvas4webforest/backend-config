@@ -1,0 +1,12 @@
+server:
+  port: 8088
+
+app:
+  log:
+    path: ${ADMIN_LOG_PATH:/home/ubuntu/webforest/logs/admin-blue}
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:blue:8088
+    metadata-map:
+      color: blue

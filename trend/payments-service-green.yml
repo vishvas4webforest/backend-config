@@ -1,0 +1,12 @@
+server:
+  port: 9096
+
+app:
+  log:
+    path: ${PAYMENTS_LOG_PATH:/home/ubuntu/webforest/logs/payments-green}
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:green:9096
+    metadata-map:
+      color: green

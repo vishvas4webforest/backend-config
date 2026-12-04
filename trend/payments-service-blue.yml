@@ -1,0 +1,12 @@
+server:
+  port: 8086
+
+app:
+  log:
+    path: ${PAYMENTS_LOG_PATH:/home/ubuntu/webforest/logs/payments-blue}
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:blue:8086
+    metadata-map:
+      color: blue
